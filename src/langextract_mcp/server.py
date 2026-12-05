@@ -203,12 +203,25 @@ def _format_extraction_result(result: lx.data.AnnotatedDocument, config: Extract
     extractions = []
     
     for extraction in result.extractions or []:
+        char_iv = getattr(extraction, 'char_interval', None)
+        start_char = (
+            getattr(char_iv, 'start_pos', None)
+            if char_iv is not None
+            else getattr(extraction, 'start_char', None)
+        )
+        end_char = (
+            getattr(char_iv, 'end_pos', None)
+            if char_iv is not None
+            else getattr(extraction, 'end_char', None)
+        )
+        align_status = getattr(extraction, 'alignment_status', None)
         extractions.append({
             "extraction_class": extraction.extraction_class,
             "extraction_text": extraction.extraction_text,
             "attributes": extraction.attributes,
-            "start_char": getattr(extraction, 'start_char', None),
-            "end_char": getattr(extraction, 'end_char', None),
+            "start_char": start_char,
+            "end_char": end_char,
+            "alignment_status": getattr(align_status, 'value', str(align_status)) if align_status else None,
         })
     
     response = {
